@@ -20,5 +20,6 @@ app.MapGet("/health", () =>
 });
 
 app.MapNotesEndpoints();
+app.MapNotePages();
 
 app.Run();
