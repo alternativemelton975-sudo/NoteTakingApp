@@ -32,4 +32,17 @@ app.MapGet("/notes", () =>
     });
 });
 
+var notes = new List<string>();
+
+app.MapPost("/notes", (string note) =>
+{
+    notes.Add(note);
+    return Results.Ok();
+});
+
+app.MapGet("/notes", () =>
+{
+    return Results.Ok(notes);
+});
+
 app.Run();
