@@ -24,4 +24,12 @@ app.MapGet("/health", () =>
     return Results.Ok("Healthy");
 });
 
+app.MapGet("/notes", () =>
+{
+    return Results.Ok(new
+    {
+        Message = "Notes endpoint is working"
+    });
+});
+
 app.Run();
