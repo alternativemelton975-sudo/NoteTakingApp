@@ -1,0 +1,16 @@
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\bin\Debug\net11.0\NoteTakingApp.exe
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\bin\Debug\net11.0\NoteTakingApp.deps.json
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\bin\Debug\net11.0\NoteTakingApp.runtimeconfig.json
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\bin\Debug\net11.0\NoteTakingApp.runtimeconfig.dev.json
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\bin\Debug\net11.0\NoteTakingApp.dll
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\bin\Debug\net11.0\NoteTakingApp.pdb
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.AssemblyInfoInputs.cache
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.AssemblyInfo.cs
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.csproj.CoreCompileInputs.cache
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.dll
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\refint\NoteTakingApp.dll
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.pdb
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTakingApp.genruntimeconfig.cache
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\ref\NoteTakingApp.dll
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net11.0\NoteTaki.8F7D78EC.Up2Date
