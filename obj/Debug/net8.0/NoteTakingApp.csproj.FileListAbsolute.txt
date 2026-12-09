@@ -34,3 +34,4 @@ C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net8.0\NoteTaki
 C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net8.0\NoteTakingApp.genruntimeconfig.cache
 C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net8.0\ref\NoteTakingApp.dll
 C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net8.0\NoteTaki.8F7D78EC.Up2Date
+C:\Users\alter\OneDrive\Documents\GitHub\NoteTakingApp\obj\Debug\net8.0\NoteTakingApp.sourcelink.json

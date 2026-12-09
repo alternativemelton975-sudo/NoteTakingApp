@@ -1,105 +1,172 @@
-using System;
-using System.Data.Common;
-using System.IO;
-using System.IO.Compression;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
+using System.Text.Json;
+using NoteTakingApp.Models;
+using NoteTakingApp.Services;
 
-namespace NoteTakingApp
+namespace NoteTakingApp;
+
+/// <summary>Stores notes as JSON in the application data directory.</summary>
+public sealed class NoteTaking : INoteService
 {
-    public class NoteTaking
+    private static readonly JsonSerializerOptions JsonOptions =
+        new(JsonSerializerDefaults.Web);
+
+    private readonly string _notesFilePath;
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    /// <summary>Creates the note store using the application's content root.</summary>
+    public NoteTaking(IWebHostEnvironment environment)
     {
-        private readonly ILogger<NoteTaking> _logger;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        _notesFilePath = Path.Combine(
+            environment.ContentRootPath,
+            "App_Data",
+            "notes.json");
+    }
 
-        public NoteTaking(
-            ILogger<NoteTaking> logger,
-            IHttpContextAccessor httpContextAccessor)
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<NoteResponse>> GetAllAsync(
+        CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
         {
-            _logger = logger;
-            _httpContextAccessor = httpContextAccessor;
+            var notes = await LoadAsync(cancellationToken);
+            return notes
+                .OrderByDescending(note => note.UpdatedAt)
+                .Select(ToResponse)
+                .ToArray();
         }
-
-        private decimal GetNoteTakingValue(
-            DbDataReader reader,
-            int ordinal)
+        finally
         {
-            return reader.GetDecimal(ordinal);
-        }
-
-        public decimal ProcessNoteTaking(
-            DbDataReader reader,
-            int ordinal,
-            string destinationPath)
-        {
-            if (!reader.Read())
-            {
-                throw new NotSupportedException(
-                    "NoteTaking is not supported in this context.");
-            }
-
-            if (reader.IsDBNull(ordinal))
-            {
-                throw new NotSupportedException(
-                    "NoteTaking is not supported in this context.");
-            }
-
-            decimal noteTakingValue =
-                GetNoteTakingValue(reader, ordinal);
-
-            _logger.LogInformation(
-                "NoteTaking is supported in this context.");
-
-            HttpContext? context =
-                _httpContextAccessor.HttpContext;
-
-            if (context != null)
-            {
-                context.Response.Headers["NoteTaking"] =
-                    noteTakingValue.ToString();
-            }
-
-            string sourceFolder = @"C:\NoteTakingApp";
-            string zipPath = @"C:\NoteTakingApp.zip";
-
-            if (Directory.Exists(sourceFolder))
-            {
-                if (File.Exists(zipPath))
-                {
-                    File.Delete(zipPath);
-                }
-
-                ZipFile.CreateFromDirectory(
-                    sourceFolder,
-                    zipPath,
-                    CompressionLevel.Optimal,
-                    false);
-
-                _logger.LogInformation(
-                    "ZIP archive created successfully at {ZipPath}.",
-                    zipPath);
-            }
-
-            if (File.Exists(zipPath))
-            {
-                using FileStream zipStream =
-                    File.OpenRead(zipPath);
-
-                using ZipArchive zipArchive =
-                    new ZipArchive(
-                        zipStream,
-                        ZipArchiveMode.Read);
-
-                zipArchive.ExtractToDirectory(
-                    destinationPath,
-                    overwriteFiles: true);
-
-                _logger.LogInformation(
-                    "ZIP archive extracted successfully to {DestinationPath}.",
-                    destinationPath);
-            }
-
-            return noteTakingValue;
+            _gate.Release();
         }
     }
+
+    /// <inheritdoc />
+    public async Task<NoteResponse?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var note = (await LoadAsync(cancellationToken))
+                .FirstOrDefault(candidate => candidate.Id == id);
+            return note is null ? null : ToResponse(note);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<NoteResponse> CreateAsync(
+        CreateNoteRequest request,
+        CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var notes = await LoadAsync(cancellationToken);
+            var now = DateTimeOffset.UtcNow;
+            var note = new Note(
+                Guid.NewGuid(),
+                request.Title.Trim(),
+                request.Content,
+                now,
+                now);
+
+            notes.Add(note);
+            await SaveAsync(notes, cancellationToken);
+            return ToResponse(note);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<NoteResponse?> UpdateAsync(
+        Guid id,
+        UpdateNoteRequest request,
+        CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var notes = await LoadAsync(cancellationToken);
+            var index = notes.FindIndex(note => note.Id == id);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            var existing = notes[index];
+            var updated = existing with
+            {
+                Title = request.Title.Trim(),
+                Content = request.Content,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            notes[index] = updated;
+            await SaveAsync(notes, cancellationToken);
+            return ToResponse(updated);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> DeleteAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var notes = await LoadAsync(cancellationToken);
+            var removed = notes.RemoveAll(note => note.Id == id) > 0;
+            if (removed)
+            {
+                await SaveAsync(notes, cancellationToken);
+            }
+
+            return removed;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task<List<Note>> LoadAsync(
+        CancellationToken cancellationToken)
+    {
+        if (!File.Exists(_notesFilePath))
+        {
+            return [];
+        }
+
+        var json = await File.ReadAllTextAsync(_notesFilePath, cancellationToken);
+        return JsonSerializer.Deserialize<List<Note>>(json, JsonOptions) ?? [];
+    }
+
+    private async Task SaveAsync(
+        List<Note> notes,
+        CancellationToken cancellationToken)
+    {
+        var directory = Path.GetDirectoryName(_notesFilePath)!;
+        Directory.CreateDirectory(directory);
+
+        var temporaryPath = _notesFilePath + ".tmp";
+        var json = JsonSerializer.Serialize(notes, JsonOptions);
+        await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+        File.Move(temporaryPath, _notesFilePath, overwrite: true);
+    }
+
+    private static NoteResponse ToResponse(Note note) =>
+        new(note.Id, note.Title, note.Content, note.CreatedAt, note.UpdatedAt);
 }
