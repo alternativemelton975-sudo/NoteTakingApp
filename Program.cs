@@ -6,14 +6,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<INoteService, NoteTaking>();
-builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.UseDefaultFiles();
-app.UseStaticFiles();
 
 app.MapGet("/health", () =>
 {
@@ -21,6 +18,6 @@ app.MapGet("/health", () =>
 });
 
 app.MapNotesEndpoints();
-app.MapRazorPages();
+app.MapNotePages();
 
 app.Run();
