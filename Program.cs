@@ -1,25 +1,27 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using NoteTakingApp;
-using NoteTakingApp.Endpoints;
-using NoteTakingApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
-builder.Services.AddSingleton<INoteService, NoteTaking>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<NoteTaking>();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
-app.UseStatusCodePages();
-app.UseDefaultFiles();
-app.UseStaticFiles();
-
-if (app.Environment.IsDevelopment())
+app.MapGet("/", () =>
 {
-    app.MapOpenApi();
-}
+    return Results.Ok(new
+    {
+        Application = "NoteTakingApp",
+        Status = "Running"
+    });
+});
 
-app.MapNotesEndpoints();
+app.MapGet("/health", () =>
+{
+    return Results.Ok("Healthy");
+});
 
 app.Run();
