@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<INoteService, NoteTaking>();
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
@@ -20,6 +21,6 @@ app.MapGet("/health", () =>
 });
 
 app.MapNotesEndpoints();
-app.MapNotePages();
+app.MapRazorPages();
 
 app.Run();
