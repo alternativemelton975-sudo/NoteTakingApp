@@ -17,7 +17,7 @@ app.MapGet("/health", () =>
     return Results.Ok("Healthy");
 });
 
-app.MapNotesEndpoints();
+
 app.MapNotePages();
 
 app.Run();
