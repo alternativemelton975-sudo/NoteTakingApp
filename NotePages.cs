@@ -27,10 +27,12 @@ public static class NotePages
 
         app.MapPost("/notes", async (
             [FromForm] string title,
-            [FromForm] string content,
+            [FromForm] string? content,
             INoteService service,
             CancellationToken cancellationToken) =>
         {
+            content ??= string.Empty;
+
             if (!Validate(title, content, out var notice))
             {
                 return Results.Redirect($"/?notice={Uri.EscapeDataString(notice)}");
@@ -46,10 +48,12 @@ public static class NotePages
         app.MapPost("/notes/{id:guid}/edit", async (
             Guid id,
             [FromForm] string title,
-            [FromForm] string content,
+            [FromForm] string? content,
             INoteService service,
             CancellationToken cancellationToken) =>
         {
+            content ??= string.Empty;
+
             if (!Validate(title, content, out var notice))
             {
                 return Results.Redirect($"/?notice={Uri.EscapeDataString(notice)}");
