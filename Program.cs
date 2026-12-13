@@ -1,5 +1,4 @@
 using NoteTakingApp;
-using NoteTakingApp.Endpoints;
 using NoteTakingApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,11 +11,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-app.MapGet("/health", () =>
-{
-    return Results.Ok("Healthy");
-});
-
+app.MapGet("/health", () => Results.Ok("Healthy"));
 
 app.MapNotePages();
 
