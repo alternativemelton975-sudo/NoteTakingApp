@@ -1,5 +1,4 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc;
 using NoteTakingApp.Models;
 using NoteTakingApp.Services;
 
@@ -26,12 +25,13 @@ public static class NotePages
         });
 
         app.MapPost("/notes", async (
-            [FromForm] string title,
-            [FromForm] string? content,
+            HttpRequest request,
             INoteService service,
             CancellationToken cancellationToken) =>
         {
-            content ??= string.Empty;
+            var form = await request.ReadFormAsync(cancellationToken);
+            var title = form["title"].ToString();
+            var content = form["content"].ToString();
 
             if (!Validate(title, content, out var notice))
             {
@@ -47,12 +47,13 @@ public static class NotePages
 
         app.MapPost("/notes/{id:guid}/edit", async (
             Guid id,
-            [FromForm] string title,
-            [FromForm] string? content,
+            HttpRequest request,
             INoteService service,
             CancellationToken cancellationToken) =>
         {
-            content ??= string.Empty;
+            var form = await request.ReadFormAsync(cancellationToken);
+            var title = form["title"].ToString();
+            var content = form["content"].ToString();
 
             if (!Validate(title, content, out var notice))
             {
