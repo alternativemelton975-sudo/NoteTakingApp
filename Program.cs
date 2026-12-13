@@ -1,4 +1,5 @@
 using NoteTakingApp;
+using NoteTakingApp.Endpoints;
 using NoteTakingApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,11 +9,23 @@ builder.Services.AddSingleton<INoteService, NoteTaking>();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler();
+}
+
 app.UseStatusCodePages();
 
-app.MapGet("/health", () => Results.Ok("Healthy"));
+app.MapGet("/health", () =>
+{
+    return Results.Ok("Healthy");
+});
 
+app.MapNotesEndpoints();
 app.MapNotePages();
 
 app.Run();

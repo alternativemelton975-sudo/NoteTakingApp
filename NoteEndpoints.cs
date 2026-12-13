@@ -13,7 +13,7 @@ public static class NoteEndpoints
     {
         var notes = app.MapGroup("/api/notes");
 
-        notes.MapGet("/", async (
+        notes.MapGet("", async (
             INoteService service,
             CancellationToken cancellationToken) =>
             TypedResults.Ok(await service.GetAllAsync(cancellationToken)))
@@ -35,7 +35,7 @@ public static class NoteEndpoints
             .Produces<NoteResponse>()
             .Produces(StatusCodes.Status404NotFound);
 
-        notes.MapPost("/", async Task<Results<Created<NoteResponse>, ValidationProblem>> (
+        notes.MapPost("", async Task<Results<Created<NoteResponse>, ValidationProblem>> (
             CreateNoteRequest request,
             INoteService service,
             CancellationToken cancellationToken) =>
